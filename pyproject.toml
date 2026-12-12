@@ -1,0 +1,32 @@
+[project]
+name = "alphaforge"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Divyatmaj", email = "ddivyatmaj@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "anthropic>=2.20.0",
+    "fastapi>=0.168.0",
+    "httpx>=0.29.0",
+    "keyring>=25.7.0",
+    "numpy>=2.5.5",
+    "pydantic>=2.14.4",
+    "uvicorn[standard]>=0.56.0",
+]
+
+[project.scripts]
+alphaforge = "alphaforge:main"
+
+[build-system]
+requires = ["uv_build>=0.12.17,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "respx>=0.23.1",
+]
