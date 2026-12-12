@@ -393,7 +393,7 @@ def swap_field(src: str, old: str, new: str) -> str:
 def scale_windows(src: str, factor: float, allowed: tuple[int, ...] = (5, 10, 20, 21, 40, 63, 126, 252, 504)) -> str:
     """Move every integer lookback to the nearest round window after scaling (robust, not overfit)."""
     def fix(n):
-        if isinstance(n, Call) and n.args:
+        if isinstance(n, Call) and n.args and n.fn not in UNCOUNTED_OPERATORS:
             args = list(n.args)
             changed = False
             for i, a in enumerate(args[1:], start=1):
