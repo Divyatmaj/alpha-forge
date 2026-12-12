@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alpha Forge</title>
+<style>
+  :root {
+    --bg: #0e1116; --panel: #161b22; --panel2: #1c232d; --line: #2a3340; --text: #e6edf3; --muted: #8b98a8;
+    --accent: #4f9dff; --good: #3fb950; --warn: #d29922; --bad: #f85149; --violet: #a371f7;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px; }
+  header { display: flex; align-items: center; gap: 18px; padding: 14px 24px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: rgba(14,17,22,.92); backdrop-filter: blur(8px); z-index: 5; }
+  header h1 { font-size: 17px; margin: 0; letter-spacing: .2px; }
+  header h1 span { color: var(--accent); }
+  nav { display: flex; gap: 4px; }
+  nav button { background: none; border: 0; color: var(--muted); padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+  nav button.on { background: var(--panel2); color: var(--text); }
+  .grow { flex: 1; }
+  .pill { padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .pill.good { background: rgba(63,185,80,.15); color: var(--good); }
+  .pill.warn { background: rgba(210,153,34,.15); color: var(--warn); }
+  .pill.bad { background: rgba(248,81,73,.15); color: var(--bad); }
+  .pill.info { background: rgba(79,157,255,.15); color: var(--accent); }
+  .pill.violet { background: rgba(163,113,247,.15); color: var(--violet); }
+  main { padding: 22px 24px 60px; max-width: 1400px; margin: 0 auto; }
+  .row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; flex: 1; min-width: 150px; }
+  .kpi .l { color: var(--muted); font-size: 12px; }
+  .kpi .v { font-size: 24px; font-weight: 650; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi .s { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .bar { height: 6px; background: var(--panel2); border-radius: 9px; margin-top: 8px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 9px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  h2 { font-size: 16px; margin: 26px 0 12px; }
+  h2 small { color: var(--muted); font-weight: 400; margin-left: 8px; }
+  code, pre { font-family: "SF Mono", Menlo, monospace; font-size: 12.5px; }
+  pre { margin: 0; white-space: pre-wrap; word-break: break-word; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .alpha { display: grid; grid-template-columns: 1fr 300px; gap: 16px; margin-bottom: 12px; }
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 12px; }
+  .metrics div b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
+  .metrics div span { color: var(--muted); font-size: 11px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .meta { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+  button.btn { background: var(--panel2); color: var(--text); border: 1px solid var(--line); padding: 7px 13px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+  button.btn:hover { border-color: var(--muted); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.go { background: var(--good); border-color: var(--good); color: #04110a; font-weight: 650; }
+  button:disabled { opacity: .5; cursor: default; }
+  .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  input, select, textarea { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; font-family: inherit; }
+  textarea { width: 100%; min-height: 150px; font-family: "SF Mono", Menlo, monospace; font-size: 12px; }
+  label { display: block; color: var(--muted); font-size: 12px; margin: 10px 0 4px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; position: sticky; top: 58px; background: var(--bg); }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td code { display: block; max-width: 640px; white-space: pre-wrap; word-break: break-word; }
+  .feed { font-family: "SF Mono", Menlo, monospace; font-size: 12px; color: var(--muted); line-height: 1.7; max-height: 320px; overflow: auto; }
+  .grid { display: grid; gap: 6px; }
+  .cell { border-radius: 8px; padding: 8px; background: var(--panel); border: 1px solid var(--line); min-height: 64px; font-size: 12px; }
+  .cell b { font-size: 15px; }
+  .cell.done { border-color: rgba(63,185,80,.6); background: rgba(63,185,80,.08); }
+  .cell.part { border-color: rgba(210,153,34,.55); background: rgba(210,153,34,.07); }
+  .muted { color: var(--muted); }
+  .banner { padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; border: 1px solid; }
+  .banner.warn { border-color: rgba(210,153,34,.5); background: rgba(210,153,34,.08); }
+  .banner.bad { border-color: rgba(248,81,73,.5); background: rgba(248,81,73,.08); }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; z-index: 20; }
+  .modal.on { display: flex; }
+  .modal .card { width: min(720px, 92vw); }
+  .toast { position: fixed; bottom: 20px; right: 20px; background: var(--panel2); border: 1px solid var(--line); padding: 12px 16px; border-radius: 10px; display: none; max-width: 420px; z-index: 30; }
+  .split { display: grid; grid-template-columns: 1fr 380px; gap: 16px; align-items: start; }
+  @media (max-width: 1000px) { .alpha, .split { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Alpha <span>Forge</span></h1>
+  <nav id="nav">
+    <button data-tab="today" class="on">Today</button>
+    <button data-tab="pyramids">Pyramids</button>
+    <button data-tab="alphas">Alphas</button>
+    <button data-tab="insights">Insights</button>
+    <button data-tab="settings">Settings</button>
+  </nav>
+  <div class="grow"></div>
+  <span id="conn" class="pill warn">…</span>
+  <button class="btn" id="pauseBtn">Pause</button>
+</header>
+
+<main>
+  <section id="today">
+    <div id="banners"></div>
+    <div class="row" id="kpis"></div>
+    <div class="split">
+      <div>
+        <h2>Ready for you <small>ranked: fitness, Sharpe margin, out-of-sample, and pyramids you still need</small></h2>
+        <div id="shortlist"></div>
+      </div>
+      <div>
+        <h2>Activity</h2>
+        <div class="card"><div class="feed" id="feed"></div></div>
+        <h2>Engine</h2>
+        <div class="card" id="engineCard"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pyramids" hidden>
+    <h2>Pyramids this quarter <small>3 submitted alphas complete a pyramid · darker = more valuable</small></h2>
+    <div class="card" id="pyramidGrid"></div>
+  </section>
+
+  <section id="alphas" hidden>
+    <div class="row" style="align-items:center">
+      <h2 style="margin:0">Alphas</h2>
+      <select id="view">
+        <option value="recent">Recently simulated</option>
+        <option value="passing">Passing</option>
+        <option value="near">Near misses</option>
+        <option value="queued">Queue</option>
+        <option value="errors">Errors</option>
+        <option value="submitted">Submitted</option>
+      </select>
+    </div>
+    <div style="margin-top:12px"><table id="alphaTable"></table></div>
+  </section>
+
+  <section id="insights" hidden>
+    <h2>Yield by source <small>last 14 days</small></h2>
+    <div class="card"><table id="sourceTable"></table></div>
+    <h2>By day</h2>
+    <div class="card"><table id="dayTable"></table></div>
+  </section>
+
+  <section id="settings" hidden>
+    <div class="row">
+      <div class="card" style="flex:1;min-width:320px">
+        <h2 style="margin-top:0">BRAIN account</h2>
+        <div id="accountBox"></div>
+      </div>
+      <div class="card" style="flex:1;min-width:320px">
+        <h2 style="margin-top:0">Claude</h2>
+        <p class="muted">Writes hypothesis-driven ideas and Power Pool descriptions. The key is stored in your macOS Keychain.</p>
+        <label>Anthropic API key</label>
+        <input id="claudeKey" type="password" placeholder="sk-ant-…" style="width:100%">
+        <div class="actions"><button class="btn" onclick="saveKey()">Save key</button><span id="keyState" class="muted"></span></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2 style="margin-top:0">Engine settings</h2>
+      <div class="row" id="cfgBox"></div>
+      <div class="actions"><button class="btn primary" onclick="saveCfg()">Save settings</button><button class="btn" onclick="planNow()">Generate ideas now</button></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="submitModal"><div class="card">
+  <h2 style="margin-top:0">Submit to BRAIN</h2>
+  <pre id="mExpr"></pre>
+  <div id="mDescWrap">
+    <label>Power Pool description (BRAIN requires these three headings)</label>
+    <textarea id="mDesc"></textarea>
+  </div>
+  <p class="muted" id="mNote"></p>
+  <div class="actions"><button class="btn go" id="mGo">Submit</button><button class="btn" onclick="closeModal()">Cancel</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const api = async (path, body) => {
+  const r = await fetch(path, body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error((await r.text()) || r.statusText);
+  return r.json();
+};
+const pct = x => x == null ? '—' : (x * 100).toFixed(0) + '%';
+const f2 = x => x == null ? '—' : Number(x).toFixed(2);
+const esc = s => (s ?? '').toString().replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(msg, ms = 4000) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
+
+let S = null, tab = 'today';
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
+  tab = b.dataset.tab;
+  document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== tab);
+  refreshTab();
+});
+$('#view').onchange = () => loadAlphas();
+$('#pauseBtn').onclick = async () => { await api('/api/pause', {paused: !S.paused}); refresh(); };
+
+async function refresh() {
+  try { S = await api('/api/status'); } catch (e) { $('#conn').className = 'pill bad'; $('#conn').textContent = 'Engine offline'; return; }
+  $('#conn').className = 'pill ' + (S.signedIn ? (S.paused ? 'warn' : 'good') : 'bad');
+  $('#conn').textContent = S.signedIn ? (S.paused ? 'Paused' : `Running · ${S.inFlight} in flight`) : 'Not signed in';
+  $('#pauseBtn').textContent = S.paused ? 'Resume' : 'Pause';
+  const t = S.today;
+  const k = (l, v, s, frac) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ''}${frac != null ? `<div class="bar"><i style="width:${Math.min(100, frac * 100)}%"></i></div>` : ''}</div>`;
+  $('#kpis').innerHTML =
+    k('Submitted today', `${t.submitted} / ${t.target}`, 'your daily goal', t.submitted / t.target) +
+    k('Ready to submit', t.ready, 'passed every check incl. correlation') +
+    k('Passed today', t.passed, 'before correlation checks') +
+    k('Simulations today', `${t.simulated.toLocaleString()}`, `of ${t.budget.toLocaleString()} budget`, t.simulated / t.budget) +
+    k('Queue', S.queue.toLocaleString(), 'candidates waiting') +
+    k('Claude today', `$${t.llmSpend.toFixed(2)}`, S.claudeKey ? `of $${t.llmBudget} budget` : 'no key yet', t.llmSpend / t.llmBudget);
+  let b = '';
+  if (!S.signedIn && S.verificationUrl) b += `<div class="banner warn">BRAIN wants to verify your identity. <a href="${S.verificationUrl}" target="_blank" style="color:var(--accent)">Open the check</a>, finish it, then <button class="btn" onclick="finishVerify()">I've finished</button></div>`;
+  else if (!S.signedIn) b += `<div class="banner bad">Not signed in to BRAIN — nothing will run until you sign in. <button class="btn" onclick="goSettings()">Sign in</button></div>`;
+  if (S.lastError) b += `<div class="banner warn"><b>Last problem:</b> ${esc(S.lastError)}</div>`;
+  $('#banners').innerHTML = b;
+  $('#feed').innerHTML = (S.activity.length ? S.activity : ['Nothing yet.']).map(esc).join('<br>');
+  $('#engineCard').innerHTML = `<div class="muted">${esc(S.message)}</div>
+    <div class="meta">Account ${esc(S.user || '—')} · multi-simulation ${S.multiSim ? 'on' : 'off'}<br>
+    History: ${S.totals.alphas.toLocaleString()} alphas · ${S.totals.passing} passing · ${S.totals.submitted} submitted</div>`;
+  if (tab === 'settings') renderSettings();
+}
+
+async function refreshTab() {
+  if (tab === 'today') loadShortlist();
+  if (tab === 'pyramids') loadPyramids();
+  if (tab === 'alphas') loadAlphas();
+  if (tab === 'insights') loadInsights();
+  if (tab === 'settings') renderSettings(true);
+}
+
+function chips(a) {
+  let c = '';
+  if (a.ready) c += '<span class="pill good">Ready</span>'; else c += `<span class="pill warn">${esc(a.note || 'Checking correlation…')}</span>`;
+  if (a.powerPool) c += '<span class="pill violet">Power Pool</span>';
+  a.pyramids.forEach(p => c += `<span class="pill info">${esc(p)}</span>`);
+  a.themes.forEach(p => c += `<span class="pill violet">${esc(p)}</span>`);
+  return c;
+}
+
+async function loadShortlist() {
+  const rows = await api('/api/shortlist');
+  if (!rows.length) { $('#shortlist').innerHTML = `<div class="card muted">Nothing ready yet. Passing alphas appear here once they clear BRAIN's correlation checks. The engine keeps working in the background.</div>`; return; }
+  $('#shortlist').innerHTML = rows.map(a => `
+    <div class="card alpha">
+      <div>
+        <pre>${esc(a.expr)}</pre>
+        <div class="meta">${a.region} · ${a.universe} · delay ${a.delay} · ${esc(a.neutralization)} · decay ${a.decay} · from <b>${esc(a.source)}</b>${a.recipe ? ' — ' + esc(a.recipe) : ''}</div>
+        <div class="chips">${chips(a)}</div>
+      </div>
+      <div>
+        <div class="metrics">
+          <div><b>${f2(a.sharpe)}</b><span>Sharpe</span></div>
+          <div><b>${f2(a.fitness)}</b><span>Fitness</span></div>
+          <div><b>${pct(a.turnover)}</b><span>Turnover</span></div>
+          <div><b>${f2(a.testSharpe)}</b><span>Last 2y Sharpe</span></div>
+          <div><b>${pct(a.returns)}</b><span>Returns</span></div>
+          <div><b>${f2(a.selfCorr)}</b><span>Self-corr</span></div>
+        </div>
+        <div class="actions">
+          <button class="btn go" ${a.ready ? '' : 'disabled'} onclick='openSubmit(${JSON.stringify(a).replace(/'/g, "&#39;")})'>Submit…</button>
+          <button class="btn" onclick="vet(${a.id})">Re-check</button>
+          ${a.brainUrl ? `<a class="btn" style="text-decoration:none;display:inline-block" href="${a.brainUrl}" target="_blank">Open in BRAIN</a>` : ''}
+          <button class="btn" onclick="dismiss(${a.id})">Skip</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+let pending = null;
+async function openSubmit(a) {
+  pending = a;
+  $('#mExpr').textContent = a.expr;
+  $('#mDescWrap').style.display = a.powerPool ? 'block' : 'none';
+  $('#mNote').textContent = a.powerPool ? 'Writing a description…' : 'Alpha Forge will submit this alpha and confirm BRAIN lists it as ACTIVE.';
+  $('#submitModal').classList.add('on');
+  if (a.powerPool) {
+    $('#mDesc').value = '';
+    const d = await api('/api/description/' + a.id);
+    $('#mDesc').value = d.description;
+    $('#mNote').textContent = 'Review and edit the description, then submit.';
+  }
+}
+function closeModal() { $('#submitModal').classList.remove('on'); pending = null; }
+$('#mGo').onclick = async () => {
+  if (!pending) return;
+  $('#mGo').disabled = true; $('#mNote').textContent = 'Submitting — BRAIN runs its final checks, this can take a minute…';
+  try {
+    const r = await api('/api/submit/' + pending.id, {description: pending.powerPool ? $('#mDesc').value : null});
+    toast(r.message, 8000); if (r.ok) closeModal(); else $('#mNote').textContent = r.message;
+  } catch (e) { $('#mNote').textContent = e.message; }
+  $('#mGo').disabled = false; loadShortlist(); refresh();
+};
+async function vet(id) { toast('Asking BRAIN for its correlation check…'); await api('/api/vet/' + id, {}); loadShortlist(); }
+async function dismiss(id) { await api('/api/dismiss/' + id, {}); loadShortlist(); }
+async function finishVerify() { const r = await api('/api/verify', {}); toast(r.signedIn ? 'Verified — signed in.' : 'BRAIN has not recorded the check as finished yet.'); refresh(); }
+function goSettings() { document.querySelector('[data-tab=settings]').click(); }
+
+async function loadPyramids() {
+  const p = await api('/api/pyramids');
+  const regions = [...new Set(p.cells.map(c => c.region))].sort();
+  const cats = [...new Set(p.cells.map(c => c.category))].sort();
+  const by = {}; p.cells.forEach(c => by[c.region + '|' + c.category] = c);
+  let h = `<div class="muted" style="margin-bottom:10px">${p.synced ? 'Synced with BRAIN ' + new Date(p.synced * 1000).toLocaleString() : 'Not synced with BRAIN yet — showing local history only'}${p.quarter ? ' · quarter ' + esc(p.quarter.startDate) + ' → ' + esc(p.quarter.endDate) : ''}</div>`;
+  h += `<div class="grid" style="grid-template-columns: 150px repeat(${regions.length}, 1fr)"><div></div>${regions.map(r => `<div class="muted"><b>${r}</b></div>`).join('')}`;
+  cats.forEach(cat => {
+    h += `<div class="muted" style="padding-top:8px">${esc(cat)}</div>`;
+    regions.forEach(r => {
+      const c = by[r + '|' + cat];
+      if (!c) { h += '<div></div>'; return; }
+      const q = c.quarter ?? 0, cls = q >= 3 ? 'done' : q > 0 ? 'part' : '';
+      h += `<div class="cell ${cls}"><b>${q}/3</b> this quarter ${c.multiplier ? `<span class="pill info">×${c.multiplier}</span>` : ''}<br>
+        <span class="muted">${c.passing} passing · ${c.tried.toLocaleString()} tried</span></div>`;
+    });
+  });
+  $('#pyramidGrid').innerHTML = h + '</div>';
+}
+
+async function loadAlphas() {
+  const rows = await api('/api/alphas?view=' + $('#view').value);
+  $('#alphaTable').innerHTML = `<tr><th>Expression</th><th>Market</th><th>Source</th><th class="n">Sharpe</th><th class="n">Fitness</th><th class="n">TO</th><th>Diagnosis</th></tr>` +
+    rows.map(a => `<tr><td><code>${esc(a.expr)}</code><div class="meta">${esc(a.recipe || '')}</div></td>
+      <td>${a.region}<div class="meta">${esc(a.neutralization)} · d${a.decay}</div></td><td>${esc(a.source)}</td>
+      <td class="n">${f2(a.sharpe)}</td><td class="n">${f2(a.fitness)}</td><td class="n">${pct(a.turnover)}</td>
+      <td>${a.error ? `<span class="pill bad">error</span> <span class="meta">${esc(a.error.slice(0, 160))}</span>` : esc(a.diagnosis || a.state)}</td></tr>`).join('');
+}
+
+async function loadInsights() {
+  const s = await api('/api/stats');
+  $('#sourceTable').innerHTML = `<tr><th>Source</th><th class="n">Simulated</th><th class="n">Sharpe ≥ 1.25</th><th class="n">Passing</th><th class="n">Yield</th></tr>` +
+    s.bySource.map(r => `<tr><td>${esc(r.source)}</td><td class="n">${r.n}</td><td class="n">${r.strong}</td><td class="n">${r.p || 0}</td><td class="n">${((r.p || 0) / r.n * 100).toFixed(2)}%</td></tr>`).join('');
+  $('#dayTable').innerHTML = `<tr><th>Day</th><th class="n">Simulated</th><th class="n">Passing</th></tr>` +
+    s.byDay.map(r => `<tr><td>${r.d}</td><td class="n">${r.n}</td><td class="n">${r.p || 0}</td></tr>`).join('');
+}
+
+function renderSettings(force) {
+  if (!S) return;
+  $('#accountBox').innerHTML = S.signedIn
+    ? `<p>Signed in as <b>${esc(S.user)}</b>. ${S.savedLogin ? 'Your login is saved in the Keychain so Alpha Forge can sign back in when the session expires.' : ''}</p>`
+    : `<label>Email</label><input id="em" type="email" style="width:100%"><label>Password</label><input id="pw" type="password" style="width:100%">
+       <label><input type="checkbox" id="rem" checked> Remember in macOS Keychain (lets Alpha Forge sign back in by itself)</label>
+       <div class="actions"><button class="btn primary" onclick="signIn()">Sign in</button></div><p class="muted" id="signMsg"></p>`;
+  $('#keyState').textContent = S.claudeKey ? 'A key is saved.' : 'No key saved yet.';
+  if (!force && $('#cfgBox').childElementCount) return;
+  const c = S.config;
+  const field = (k, label, type = 'number', step = 1) => `<div><label>${label}</label><input data-k="${k}" type="${type}" step="${step}" value="${esc(c[k])}" style="width:180px"></div>`;
+  $('#cfgBox').innerHTML = field('daily_budget', 'Simulations per day') + field('daily_target', 'Submissions per day (goal)') +
+    field('llm_daily_usd', 'Claude budget per day ($)', 'number', 0.5) + field('queue_target', 'Queue size') +
+    `<div><label>Regions</label><input data-k="regions" type="text" value="${esc(c.regions.join(', '))}" style="width:220px"></div>
+     <div><label>Claude ideas</label><select data-k="llm_enabled"><option value="true" ${c.llm_enabled ? 'selected' : ''}>On</option><option value="false" ${c.llm_enabled ? '' : 'selected'}>Off</option></select></div>`;
+}
+async function signIn() {
+  $('#signMsg').textContent = 'Solving BRAIN\'s sign-in puzzle…';
+  const r = await api('/api/signin', {email: $('#em').value, password: $('#pw').value, remember: $('#rem').checked});
+  $('#signMsg').textContent = r.signedIn ? 'Signed in.' : (r.verificationUrl ? 'BRAIN wants an identity check — see the banner on Today.' : (r.message || 'Sign-in failed.'));
+  refresh();
+}
+async function saveKey() { await api('/api/claude-key', {key: $('#claudeKey').value}); $('#claudeKey').value = ''; toast('Claude key saved to Keychain.'); refresh(); }
+async function saveCfg() {
+  const v = {};
+  document.querySelectorAll('#cfgBox [data-k]').forEach(el => {
+    const k = el.dataset.k;
+    v[k] = k === 'regions' ? el.value.split(',').map(s => s.trim().toUpperCase()).filter(Boolean)
+         : k === 'llm_enabled' ? el.value === 'true' : Number(el.value);
+  });
+  await api('/api/config', v); toast('Settings saved.'); refresh();
+}
+async function planNow() { const r = await api('/api/plan', {}); toast(`Queued ${r.queued} new candidates.`); refresh(); }
+
+refresh(); refreshTab();
+setInterval(refresh, 5000);
+setInterval(() => { if (tab === 'today') loadShortlist(); }, 30000);
+</script>
+</body>
+</html>
