@@ -392,6 +392,7 @@ class Engine:
             SELECT * FROM alphas WHERE passes=1 AND status='UNSUBMITTED' AND state='done'
               AND (note IS NULL OR note='ready') AND coalesce(self_corr, 0) < ?""",
             (config(self.store)["self_corr_max"],))]
+        rows = [r for r in rows if not results.implausible(r)]
         for r in rows:
             r["score"] = results.submit_score(r, counts)
             r["ready"] = r.get("note") == "ready"

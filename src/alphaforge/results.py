@@ -185,6 +185,20 @@ def _pct(x: float | None) -> str:
 
 # ---------------------------------------------------------------- scores
 
+def implausible(r: dict) -> str | None:
+    """Results that can't be real (data glitches, look-ahead): never shortlist them."""
+    sh, fit, ret, test = r.get("sharpe"), r.get("fitness"), r.get("returns"), r.get("test_sharpe")
+    if sh is not None and abs(sh) > 5:
+        return f"Sharpe {sh:.2f} is implausibly high"
+    if fit is not None and fit > 6:
+        return f"fitness {fit:.2f} is implausibly high"
+    if ret is not None and abs(ret) > 1.0:
+        return f"returns {ret:.0%} a year is implausible"
+    if test is not None and test == 0 and (sh or 0) > 2:
+        return "no trading in the last two years"
+    return None
+
+
 def search_reward(r: dict) -> float:
     """Reward for the bandit/search: fitness-first, continuous turnover penalty.
 
@@ -194,7 +208,7 @@ def search_reward(r: dict) -> float:
     sh, fit, to = r.get("sharpe"), r.get("fitness"), r.get("turnover")
     if sh is None or fit is None:
         return -1.0
-    if abs(sh) > 10:
+    if implausible(r):
         return -1.0
     score = 0.6 * fit + 0.4 * sh / 1.6
     if to is not None:
